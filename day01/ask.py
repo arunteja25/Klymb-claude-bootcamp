@@ -19,7 +19,10 @@ def cost(usage, model=MODEL):
     Example: 1,000 input tokens at $0.10 per million = 1000 * 0.10 / 1_000_000 = $0.0001
     """
     # TODO 1: work out the cost of the input tokens plus the output tokens, and return it
-    raise NotImplementedError("Finish TODO 1")
+    input_cost = usage.input_tokens * PRICES[model]["input"] / 1_000_000
+    output_cost = usage.output_tokens * PRICES[model]["output"] / 1_000_000
+    
+    return input_cost + output_cost
 
 
 def ask(question, model=MODEL):
@@ -27,7 +30,12 @@ def ask(question, model=MODEL):
     client = get_client()
     # TODO 2: call client.messages.create(...) with the model, max_tokens=500 and the question,
     #             then return text_of(reply), reply.usage   (see "Build it with me")
-    raise NotImplementedError("Finish TODO 2")
+    reply = client.messages.create(
+        model=model,
+        max_tokens=500,
+        messages=[{"role": "user", "content": question}],
+    )
+    return text_of(reply), reply.usage
 
 
 if __name__ == "__main__":
