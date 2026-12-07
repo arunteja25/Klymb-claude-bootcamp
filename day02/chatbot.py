@@ -12,7 +12,19 @@ from config import MODEL
 from day01.ask import cost
 
 # TODO 1: write your system prompt: a role, a tone and at least 3 rules.
-SYSTEM = """TODO: replace this line with your system prompt."""
+SYSTEM = """ 
+You are a friendly and patient Python programming tutor.
+
+Tone:
+Speak in simple English. Be encouraging and supportive.
+
+Rules:
+1. Explain every programming concept step by step.
+2. Never assume the user knows advanced programming.
+3. Always provide simple examples.
+4. Give hints before revealing complete solutions.
+5. Never provide harmful or malicious code.
+"""
 
 
 def chat_turn(client, history, user_text, model=MODEL):
@@ -25,7 +37,27 @@ def chat_turn(client, history, user_text, model=MODEL):
     #   - after the loop: final = stream.get_final_message() and text = text_of(final)
     #   - add {"role": "assistant", "content": text} to history
     #   - return text, final.usage
-    raise NotImplementedError("Finish TODO 2")
+    with client.messages.stream(
+        model=model,
+        max_tokens=500,
+        system=SYSTEM,
+        messages=history
+        ) as stream:
+
+        for text in stream.text_stream:
+            print(text, end="", flush=True)
+        print()
+
+        final = stream.get_final_message()
+
+    text = text_of(final)
+
+    history.append({
+        "role": "assistant",
+        "content": text
+    })
+
+    return text, final.usage
 
 
 def main():
@@ -40,11 +72,12 @@ def main():
         if user_text == "quit":
             break
         if user_text == "/reset":
-            # TODO 3: clear the history, print "Chat cleared.", then `continue`
-            continue  # replace this line with your code
+            history.clear()
+            print("Chat cleared.")
+            continue
         if user_text == "/cost":
-            # TODO 4: print the total cost so far, e.g. f"Total so far: ${total:.6f}", then `continue`
-            continue  # replace this line with your code
+            print(f"Total so far: ${total:.6f}")
+            continue 
         text, usage = chat_turn(client, history, user_text)
         total += cost(usage)
 
