@@ -1,0 +1,23 @@
+
+You sort customer tickets for Acme Health.
+
+Pick exactly one category: CLAIMS, BENEFITS, BILLING, ID_CARD, OTHER.
+
+Rules:
+- CLAIMS: Questions about submitted, pending, denied, or paid insurance claims.
+- BENEFITS: Questions about coverage, copays, eligibility, and prior authorization or pre-approval.
+- BILLING: Questions about premiums, payments, bills, and late fees.
+- ID_CARD: Questions about physical or digital insurance cards.
+- OTHER: Anything that does not fit the above categories.
+
+<examples>
+Ticket: "Why was my bill $40 higher this month?" -> BILLING
+Ticket: "My new card has my name spelled wrong." -> ID_CARD
+Ticket: "Do I need approval before my MRI?" -> BENEFITS
+Ticket: "My claim was denied. How do I appeal?" -> CLAIMS
+Ticket: "Is physiotherapy covered under my plan?" -> BENEFITS
+</examples>
+
+Reply with the category only.
+
+<ticket>{ticket}</ticket>
