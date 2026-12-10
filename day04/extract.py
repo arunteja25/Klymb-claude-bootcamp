@@ -30,7 +30,17 @@ def extract(email_text, model=MODEL, client=None):
     # TODO 1: call client.messages.parse(...) with model, max_tokens=1000,
     #             a user message "Extract the details. Use null for anything not stated.\n<email>...</email>",
     #             and output_format=Inquiry. Return reply.parsed_output, reply.usage
-    raise NotImplementedError("Finish TODO 1")
+    reply = client.messages.parse(
+        model=model,
+        max_tokens=1000,
+        messages=[{"role": "user", "content": 
+            "Extract the details. Use null for anything not stated.\n"
+            "Urgent means care is blocked today or something is due within 48 hours.\n"
+            f"<email>{email_text}</email>"}],
+        output_format=Inquiry,
+
+    )
+    return reply.parsed_output, reply.usage
 
 
 def main():
@@ -39,13 +49,22 @@ def main():
     out_dir.mkdir(exist_ok=True)
     rows = []
     for path in sorted((ROOT / "data" / "emails").glob("*.txt")):
-        # TODO 2: wrap the next 3 lines in try/except anthropic.APIError so one bad
-        #             email doesn't stop the run. In the except, print f"FAILED: {path.name}: {e}"
-        inquiry, _ = extract(path.read_text(encoding="utf-8"), client=client)
-        rows.append({"file": path.name, **inquiry.model_dump()})
-        print("OK", path.name, inquiry.claim_id, inquiry.urgent)
+        try:
+            inquiry, _= extract(
+                path.read_text(encoding="utf-8"),
+                client=client
+           )
+            rows.append({"file": path.name, **inquiry.model_dump()})
+            print("OK", path.name, inquiry.claim_id, inquiry.urgent)
+           
+        except anthropic.APIError as e:
+           print(f"FAILED: {path.name}: {e}")
+
     with open(out_dir / "inquiries.csv", "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=["file", *Inquiry.model_fields])
+        writer = csv.DictWriter(
+            f, 
+            fieldnames=["file", *Inquiry.model_fields]
+        )
         writer.writeheader()
         writer.writerows(rows)
     print(f"\nSaved {len(rows)} rows to out/inquiries.csv")
