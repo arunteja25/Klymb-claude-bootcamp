@@ -6,6 +6,8 @@ Run:
 import base64
 import sys
 from pathlib import Path
+
+from streamlit import image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from common import ROOT, get_client, text_of
@@ -18,11 +20,33 @@ def ask_pdf(question, model=MODEL, client=None):
     """Answer one question from the benefits PDF. Return the answer text and the usage."""
     client = client or get_client()
     pdf = base64.b64encode(PDF_PATH.read_bytes()).decode()
-    # TODO 1: send a content LIST of two parts:
-    #     {"type": "document", "source": {"type": "base64", "media_type": "application/pdf", "data": pdf}}
-    #     {"type": "text", "text": question + " Answer in one sentence and give the page number."}
-    #     with max_tokens=500. Return text_of(reply), reply.usage
-    raise NotImplementedError("Finish TODO 1")
+    
+    reply = client.messages.create(
+        model=model,
+        max_tokens=500,
+        messages=[
+            {
+                "role": "user",
+                "content": [
+                    {
+                        "type": "document",
+                        "source": {
+                            "type": "base64",
+                            "media_type": "application/pdf",
+                            "data": pdf
+                        }
+                    },
+                    {
+                        "type": "text",
+                        "text": f'{question}\nAnswer in one sentence and give the page number.'
+                    }
+                ] 
+            }           
+        ],
+
+        
+    )
+    return text_of(reply), reply.usage
 
 
 def main():
